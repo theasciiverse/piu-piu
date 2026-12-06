@@ -87,7 +87,6 @@ sender     () { until nc -q0 $1 $2 2>/dev/null <<< "$3"; do :; done; }
 control_hero1 () {
     local L=0
     read_input
-    [[ $penis ]] && L=G
     case ${input,,} in
            w) (( H1Y  > 2            )) && ((H1Y--));;
            a) (( H1X  > 2            )) && ((H1X--));;
@@ -99,7 +98,6 @@ control_hero1 () {
 
 control_hero2 () {
     local L=0
-    [[ $penis ]] && L=G2
     [[ $duel  ]] || L=0
     case ${input2,,} in
            w) (( H2Y   > 2             )) && ((H2Y--));;
@@ -111,7 +109,6 @@ control_hero2 () {
 }
 
 gunmax=5
-[[ $penis ]] && gunmax=50
 rndmbonus () {
     case $1:$[RANDOM%3] in
           1:0) ((life++)) ;;
@@ -146,8 +143,8 @@ collision () {
               gunup:2) collbooom; [[ $G2 -lt $gunmax ]] && ((G2++))  ; return 1;;
               alien:1) collbooom; ((enumber--)) ; ((frags++)) ; bonus; return 0;;
               alien:2) collbooom; ((enumber--)) ; ((frags2++)); bonus; return 0;;
-              hero1:2|penis1:2 )  ((frags2++))  ; ((life--))  ; BOOM $obj_x $obj_y ; return 0;;
-              hero2:1|penis2:1 )  ((frags++))   ; ((life2--)) ; BOOM $obj_x $obj_y ; return 0;;
+              hero1:2 )  ((frags2++))  ; ((life--))  ; BOOM $obj_x $obj_y ; return 0;;
+              hero2:1 )  ((frags++))   ; ((life2--)) ; BOOM $obj_x $obj_y ; return 0;;
               crate:*) collbooom; crate=0; boom $obj_x $[obj_y-3]; boom $obj_x $[obj_y-6]; rndmbonus $hero; return 1;;
         esac
     }
@@ -289,7 +286,7 @@ backgound_clouds () { # Add clouds }--------------------------------------------
 backgound_houses () { # Add houses }--------------------------------------------------------------------
     case $[RANDOM % $HOU]:$[RANDOM % 3 + 1] in
         0:1)                 BP1+=("house1 $endx $hos1endy 2 6  6 $[6+RANDOM%2] 1 0 0 0");;
-        0:2) [[ $penis ]] || BP2+=("house2 $endx $hos2endy 9 30 4 $[4+RANDOM%2] 1 0 0 0");;
+        0:2)                 BP2+=("house2 $endx $hos2endy 9 30 4 $[4+RANDOM%2] 1 0 0 0");;
         0:3)                 BP3+=("house3 $endx $hos3endy 4 17 2 $[2+RANDOM%2] 1 0 0 0");;
     esac
 }

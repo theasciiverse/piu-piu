@@ -86,7 +86,6 @@ read year month day dow < <(LANG=C date +'%Y %m %d %a') # get year, month, day a
 . ./sprites_clouds  #_CLOUDS_
 . ./sprites_houses  #_HOUSES_
 . ./sprites_trees   #_TREES_
-. ./sprites_penis   #_PENIS_
 #======================================{ Main game loop single or server mode }=========================================
 game () {
     while true; do
@@ -174,7 +173,6 @@ starship_intro () {
 }
 #============================================{ Initialisation }=========================================================
                 hw=16 hh=6 ht=hero
-[[ $penis ]] && hw=16 hh=7 ht=penis
 trap : ALRM; trap bye INT TERM SIGINT SIGTERM EXIT
 clear; starship_intro $1; mess "help"; sleep 2
 clear; intro; menu
@@ -187,7 +185,7 @@ H1X=2 H1Y=2 HER=("${ht}1 $H1X $H1Y $hh $hw 0 0 1 15 0 3 15 10") # Hero
 case $game:$type in
     server:team) H2X=2         H2Y=$[halfy-2];;&
     server:duel) H2X=$heroendx H2Y=$[halfy-2] H1Y=$[halfy-2] enmax=0
-                 [[ $penis ]] && H2X=$[heroendx-G2]; ad_plane_text;;&
+                 ad_plane_text;;&
     server:*   ) XY 2 1 $SKY$RED"Server mode. Waiting for client..."
                  HER+=("${ht}2 $H2X $H2Y $hh $hw 0 0 1 15 0 3 15 10")
                  clnt=( $(nc -l -p $sport) )

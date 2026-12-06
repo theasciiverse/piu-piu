@@ -81,21 +81,10 @@ sprite_life () {
 }
 sprite_gunup () {
     local L=4
-    [[ $penis ]] && L=7
     mov - && ENM[i]="gunup $OX $OY 3 $L $SC $SM $CS $CL $AS 3 $i" || { unset ENM[i]; return; }
     CM1=$SKY$BLK CM2=$SKY$blk CM3=$SKY$UND$blk
-    case $G:$penis in
-          *:?*) #Penis mode)
-                CM1=$SKY$DIM$BLU CM2=$DIM$UND$BLU CM3=$SKY$BLD$BLU CM4=$SKY$BLD$UND$BLU
-                #012345670
-                #1 ____  1
-                #2/vgr\\ 2
-                #3\999// 3
-                ####################  1        2       3       4       5        6        7    #0
-                cut $SX  $OY    $CM3 ' '      '_'     '_'     '_'     '_'  $SKY' '            #1
-                cut $SX $[OY+1] $CM1 '/'      'v'     'g'     'r'     '\\' $CM4'\\' $SKY' '   #2
-                cut $SX $[OY+2] $CM1 '\\' $CM2'9' $CM2'9' $CM2'9' $CM2'/'  $CM3'/'  $SKY' ';; #3
-          1:*)  #012340
+    case $G in
+          1)    #012340
                 #1‖—— 1
                 #2‖   2
                 #3‖—— 3
@@ -103,7 +92,7 @@ sprite_gunup () {
                 cut $SX  $OY    $CM1 '‖' $CM2'—' $CM2'—' ' '   #1
                 cut $SX $[OY+1] $CM1 '‖' $SKY' '               #2
                 cut $SX $[OY+2] $CM1 '‖' $CM2'—' $CM2'—' ' ';; #3
-          2:*)  #012340
+          2)    #012340
                 #1‖—— 1
                 #2‖—— 2
                 #3‖—— 3
@@ -111,7 +100,7 @@ sprite_gunup () {
                 cut $SX  $OY    $CM1 '‖' $CM2'—' $CM2'—' ' '   #1
                 cut $SX $[OY+1] $CM1 '‖' $CM2'—' $CM2'—' ' '   #2
                 cut $SX $[OY+2] $CM1 '‖' $CM2'—' $CM2'—' ' ';; #3
-          3:*)  #012340
+          3)    #012340
                 #1‖== 1
                 #2‖   2
                 #3‖== 3
@@ -119,7 +108,7 @@ sprite_gunup () {
                 cut $SX  $OY    $CM1 '‖' $CM3'‾' $CM3'‾' $SKY' '   #1
                 cut $SX $[OY+1] $CM1 '‖' $SKY' '                   #2
                 cut $SX $[OY+2] $CM1 '‖' $CM3'‾' $CM3'‾' $SKY' ';; #3
-          *:*)  #012340
+          *)    #012340
                 #1‖== 1
                 #2‖—— 2
                 #3‖== 3

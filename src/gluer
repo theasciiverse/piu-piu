@@ -9,11 +9,9 @@ sed '1d' sprites_aliens           >> $target
 sed '1d' sprites_clouds           >> $target
 sed '1d' sprites_houses           >> $target
 sed '1d' sprites_trees            >> $target
-sed '1d' sprites_penis            >> $target
-sed -n '/_PENIS_/,$p'     main    >> $target
+sed -n '/_TREES_/,$p'     main    >> $target
 
-sed -i '/_PENIS_/d;
-        /_TREES_/d;
+sed -i '/_TREES_/d;
         /_CLOUDS_/d;
         /_HOUSES_/d;
         /_ALIENS_/d;
