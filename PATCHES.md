@@ -16,7 +16,7 @@ The game is built from `src/` by `src/gluer` into the one script
 - **The hidden adult mode is cut.** The script carried a joke mode, off
   by default and switched on only by setting a variable by hand, that
   swapped the helicopter and its shots for crude drawings. It is gone
-  whole: `src/sprites_penis`, every branch that tested it in `src/main`,
+  whole: its sprite file, every branch that tested it in `src/main`,
   `src/functions` and `src/sprites`, and its marker in `src/gluer` (the
   tail of `main` now starts at the `_TREES_` marker). Nothing in the
   game as it is normally played changes: in that mode the gun upgrade

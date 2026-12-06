@@ -3,10 +3,10 @@
 Hi! The Asciiverse build of piu-piu carries two small changes. PATCHES.md
 lists them with the packaging files; neither changes how the game plays.
 
-## The joke mode is left out (`src/sprites_penis`)
+## The joke mode is left out
 
-The catalog is browsed by families, so the hidden mode switched on by the
-`penis` variable is cut whole: its sprite file, the branches that test it
+The catalog is browsed by families, so the hidden joke mode switched on by
+hand is cut whole: its sprite file, the branches that test it
 in `main`, `functions` and `sprites`, and its marker in `gluer` (the tail
 of `main` starts at `_TREES_` instead). This one is for our catalog and
 not meant as a suggestion.
