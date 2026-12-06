@@ -1,3 +1,52 @@
+# piu-piu, in the Asciiverse
+
+**ALIEN INVASION! SHOOT THEM ALL DOWN FIRST, ASK QUESTIONS LATER.**
+
+The sky over the village is full of flying saucers, and between them and
+everyone down there is one small helicopter: yours. Its rotor chops, its
+gun goes *piu-piu*, and the saucers keep coming. Grab the hearts, the ammo
+and the gun upgrades they leave behind, until your helicopter fires five
+streams at once. Bring down a hundred of them and the mothership itself
+rolls in, spitting out more saucers and shooting back. Beat it, and the
+story is only beginning: the wreck is full of Martian dust, and a starship
+is waiting on the launch pad.
+
+All of it is drawn in the terminal by a bash script: the sun, birds,
+clouds, houses, trees and the grass rolling past below, and a little plane
+towing a banner that reads "Die alien scum!" (on some days of the year it
+says something else). Play alone, or with a friend on your network: side
+by side against the invasion, or helicopter against helicopter in a duel
+while the banner plane drops crates of goodies between you.
+
+## Playing it
+
+Install and start it with av, the Asciiverse client. It needs bash 4.2 or
+newer (on macOS, Homebrew's `bash`), and netcat for network play.
+
+- **W A S D**: fly; **P**: fire
+- In the menus, **W** and **S** choose, **P** picks, **A** and **D**
+  change your helicopter's colours and sign under *configure*
+- **Ctrl+C**: quit
+
+Network play: one player picks *multiplayer*, then *server*, and starts;
+the other picks *client*, types the server's address and starts. Both
+choose the same game first: the item above *back* switches between team
+and duel. Both terminal windows must be the same size; 100x30 is a good
+one.
+
+Settings: an optional bash snippet at
+`$XDG_STATE_HOME/piu-piu/piuconf` (`~/.local/state/piu-piu/piuconf`)
+overrides the defaults at the top of `src/main`, for example
+`tillboss=50` for an earlier mothership.
+
+## This package
+
+vaniacer's game, unchanged in play; `PATCHES.md` lists what this
+packaging changed and how the release archives are made. The original
+README follows.
+
+---
+
 # And here the story goes...
 
 Alien invasion! Where are they coming from? Let's shoot them all down first then asks questions.
