@@ -77,7 +77,8 @@ read year month day dow < <(LANG=C date +'%Y %m %d %a') # get year, month, day a
        sport=54321
        cport=54322
 
-[[ -e ~/.piuconf ]] && . ~/.piuconf
+piudir="${XDG_STATE_HOME:-$HOME/.local/state}/piu-piu" # settings: $piudir/piuconf
+[[ -e $piudir/piuconf ]] && . "$piudir/piuconf"
 #================================================{ Functions }==========================================================
 bye () { cursor on; exit $1; }
 
