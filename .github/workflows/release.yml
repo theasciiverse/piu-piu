@@ -1,0 +1,48 @@
+# Packs piu-piu for the Asciiverse catalog: one archive per target, named
+# piu-piu-<target>.tar.gz, plus a SHA256SUMS file, attached to a GitHub
+# release (hub/catalog/SCHEMA.md, release.source = "github").
+#
+# Tags look like v1.2-av.1: upstream's version, then our packaging
+# release. The game is one bash script, so there is nothing to compile:
+# asciiverse/package.sh checks that it matches src/ and packs the same
+# archive under each Linux and macOS target name.
+
+name: asciiverse-release
+
+on:
+  push:
+    tags: ["*-av.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing tag to build and release"
+        required: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Package
+        run: |
+          sh asciiverse/package.sh \
+            x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu \
+            x86_64-apple-darwin aarch64-apple-darwin
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "piu-piu $TAG" \
+                 --notes "piu-piu ${TAG%%-av.*} by vaniacer (Ivan Marov), the side-scrolling shooter in pure bash, packed for the Asciiverse catalog. Needs bash 4.2 or newer; network play needs netcat. Changes: see PATCHES.md."
+          gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber

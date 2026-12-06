@@ -1,0 +1,48 @@
+schema_version = 1
+id = "piu-piu"
+kind = "game"
+title = "piu-piu"
+description = "Old-school side-scrolling shooter in pure bash: one helicopter against a sky full of saucers and their mothership, alone or with a friend on your network."
+year = 2016
+license = "MIT"
+repo = "theasciiverse/piu-piu"
+provenance = "Ivan Marov (vaniacer) began piu-piu in bash in November 2016; the mothership and network play came in 2017 and the trip to Mars from 2021 to 2023. Ubuntu has carried it since 18.04."
+changes = "PATCHES.md"
+topics = ["shooter", "shoot-em-up", "side-scrolling", "aliens", "helicopter", "bash", "multiplayer", "lan"]
+genre = "arcade"
+
+[developer]
+name = "Asciiverse"
+url = "https://asciiverse.sh"
+
+[upstream]
+name = "vaniacer (Ivan Marov)"
+url = "https://github.com/vaniacer/piu-piu-SH"
+git = "https://github.com/vaniacer/piu-piu-SH.git"
+
+# one bash script; network play is in its own menus
+[exec]
+game = "piu-piu"
+
+# the title is 80 columns wide and the menu sits 6 rows from the bottom
+# under it, so 80x24; the game itself fills any bigger window
+[min_terminal]
+cols = 80
+rows = 24
+
+# 16 colours with bold and dim, box drawing and block characters;
+# keyboard only
+[requires]
+utf8 = true
+color = "basic"
+mouse = false
+system_deps = ["bash >= 4.2", "netcat-openbsd or netcat-traditional (network play)"]
+
+# 100x30, a single game flown by asciiverse/pilot.py, cut to 47 s and
+# re-encoded at 15 fps (asciiverse/record-preview.sh)
+[media]
+cast = "asciiverse/piu-piu.cast"
+thumbnail_at = 12.0
+
+[release]
+source = "github"
