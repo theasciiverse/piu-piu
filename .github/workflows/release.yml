@@ -5,7 +5,7 @@
 # Tags look like v1.2-av.1: upstream's version, then our packaging
 # release. The game is one bash script, so there is nothing to compile:
 # asciiverse/package.sh checks that it matches src/ and packs the same
-# archive under each Linux and macOS target name.
+# archive under each Linux and macOS target name (bash 4.2 or newer).
 
 name: asciiverse-release
 
