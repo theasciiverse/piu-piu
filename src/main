@@ -34,8 +34,13 @@ line () { printf -v _L %$2s; printf -- "${_L// /$1}"; }             #|
 # Create sequence like {0..(X-1)}                                    | ░ ░ ░ ░░░░░░▒▒▒▒ ▒▒▒▓ ▓▓▓▒▒▒▒▒░░░░░░ ░ ░ ░ ░ ░
 que () { printf -v _N %$1s; _N=(${_N// / 1}); printf "${!_N[*]}"; } #|    ░ ░ ░░░ ░ ░░ ░░░▒ ▒▒▒░░░░░░░ ░ ░
 #--------------------{ check bash version }--------------------------+--------------------------------------------------
+piu_args=("$@") # the arguments, for a restart on a newer bash
 tversion=(4 2) # target bash version
 vfail(){
+    # macOS's own bash is 3.2: run on a newer one from Homebrew if there is one
+    [[ $PIU_NEWER_BASH ]] || for nb in /opt/homebrew/bin/bash /usr/local/bin/bash; do
+        [[ -x $nb ]] && PIU_NEWER_BASH=1 exec "$nb" "$0" "${piu_args[@]}"
+    done
     printf "\nYour BASH is too short!) $BLD%s.%s+$DEF required to run this game," ${tversion[@]}
     printf " your is - $BLD%s$DEF\n" $BASH_VERSION
     exit 1
