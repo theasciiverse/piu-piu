@@ -26,7 +26,16 @@ for target in "$@"; do
     chmod 755 stage/lib/bash
     cp "build/bash-$target/COPYING" stage/COPYING.bash
   fi
-  tar -czf "dist/piu-piu-$target.tar.gz" -C stage .
+  case $target in
+    *-windows-*)
+      # piu-piu.exe, the MSYS2 bash and tools under lib/ and their licences
+      # (asciiverse/win-bundle.sh, from the windows job)
+      rm -rf winstage && cp -r stage winstage
+      cp -r "build/win-$target/." winstage/
+      (cd winstage && zip -qr "../dist/piu-piu-$target.zip" .)
+      rm -rf winstage ;;
+    *) tar -czf "dist/piu-piu-$target.tar.gz" -C stage . ;;
+  esac
 done
 rm -rf stage
-(cd dist && sha256sum -- *.tar.gz > SHA256SUMS && cat SHA256SUMS)
+(cd dist && for f in *.tar.gz *.zip; do if [ -f "$f" ]; then sha256sum -- "$f"; fi; done > SHA256SUMS && cat SHA256SUMS)

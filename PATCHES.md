@@ -51,6 +51,17 @@ over netcat on ports 54321 and 54322.
   linking only the system's libraries: GitHub's macOS machines, like
   many Macs, have no Homebrew bash, and the game stopped there.
 
+- Windows (`piu-piu-x86_64-pc-windows-gnu.zip`, from v1.2-av.4): the
+  game is unchanged and runs on MSYS2's bash. `piu-piu.exe`
+  (`asciiverse/win-launcher.c`, ours) starts `lib/usr/bin/bash.exe` on
+  the script, with settings in `%LOCALAPPDATA%\piu-piu` (it sets
+  `XDG_STATE_HOME`), `TERM` and `LANG` when unset, and lib/usr/bin first
+  on `PATH`. `asciiverse/win-bundle.sh` packs bash and the tools the game
+  calls (stty, sleep, date, cut, clear, dirname, readlink, cat) with the
+  MSYS2 DLLs they need, the xterm-256color terminfo and their licences
+  (`licenses/`). x64 only, as MSYS2's own tools are; Windows on ARM runs
+  it. No netcat, so no network play there.
+
 - `asciiverse/package.sh` checks that `piu-piu` is what `src/gluer`
   makes, checks its syntax with `bash -n`, and packs
   `dist/piu-piu-<target>.tar.gz` (the script, `LICENSE.md`,

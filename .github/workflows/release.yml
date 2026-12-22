@@ -5,7 +5,8 @@
 # Tags look like v1.2-av.1: upstream's version, then our packaging
 # release. The game is one bash script: asciiverse/package.sh checks that
 # it matches src/ and packs it under each Linux and macOS target name
-# (bash 4.2 or newer); the macOS archives also carry a bash of their own.
+# (bash 4.2 or newer); the macOS archives also carry a bash of their own,
+# and the Windows zip MSYS2's bash with piu-piu.exe to start it.
 
 name: asciiverse-release
 
@@ -61,8 +62,43 @@ jobs:
           name: bash-${{ matrix.target }}
           path: out/
 
+  # Windows: the game on MSYS2's bash, started by piu-piu.exe
+  # (asciiverse/win-bundle.sh); x64 only, as MSYS2's own tools are, and
+  # Windows on ARM runs it
+  windows:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - run: git config --global core.autocrlf false
+        shell: pwsh
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          cache: false
+          install: bash coreutils ncurses mingw-w64-ucrt-x86_64-gcc
+      - name: Bundle
+        run: sh asciiverse/win-bundle.sh out/win-x86_64-pc-windows-gnu
+      - name: Try the bundled bash
+        shell: pwsh
+        run: |
+          $b = "out\win-x86_64-pc-windows-gnu\lib\usr\bin\bash.exe"
+          & $b -c 'echo "bundled bash $BASH_VERSION"; stty --version | head -1; date +%Y'
+          if ($LASTEXITCODE) { exit 1 }
+          & $b -n piu-piu
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-x86_64-pc-windows-gnu
+          path: out/
+
   package:
-    needs: bash-macos
+    needs: [bash-macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +107,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: bash-*
+          pattern: '*-*'
           path: build
           merge-multiple: true
 
@@ -79,7 +115,8 @@ jobs:
         run: |
           sh asciiverse/package.sh \
             x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu \
-            x86_64-apple-darwin aarch64-apple-darwin
+            x86_64-apple-darwin aarch64-apple-darwin \
+            x86_64-pc-windows-gnu
 
       - name: Release
         env:
@@ -87,5 +124,5 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "piu-piu $TAG" \
-                 --notes "piu-piu ${TAG%%-av.*} by vaniacer (Ivan Marov), the side-scrolling shooter in pure bash, packed for the Asciiverse catalog. Needs bash 4.2 or newer (the macOS builds bring their own); network play needs netcat. Changes: see PATCHES.md."
+                 --notes "piu-piu ${TAG%%-av.*} by vaniacer (Ivan Marov), the side-scrolling shooter in pure bash, packed for the Asciiverse catalog. Needs bash 4.2 or newer (the macOS and Windows builds bring their own); network play needs netcat (not in the Windows build). Changes: see PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber
