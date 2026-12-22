@@ -37,8 +37,12 @@ que () { printf -v _N %$1s; _N=(${_N// / 1}); printf "${!_N[*]}"; } #|    â–‘ â–
 piu_args=("$@") # the arguments, for a restart on a newer bash
 tversion=(4 2) # target bash version
 vfail(){
-    # macOS's own bash is 3.2: run on a newer one from Homebrew if there is one
-    [[ $PIU_NEWER_BASH ]] || for nb in /opt/homebrew/bin/bash /usr/local/bin/bash; do
+    # macOS's own bash is 3.2: run on a newer one, the one packed beside the
+    # game (lib/bash, in the macOS builds) or else Homebrew's
+    local self=$0 here
+    self=$(readlink "$self" 2>/dev/null || printf '%s' "$self")
+    here=$(cd "$(dirname "$self")" 2>/dev/null && pwd)
+    [[ $PIU_NEWER_BASH ]] || for nb in "$here/lib/bash" /opt/homebrew/bin/bash /usr/local/bin/bash; do
         [[ -x $nb ]] && PIU_NEWER_BASH=1 exec "$nb" "$0" "${piu_args[@]}"
     done
     printf "\nYour BASH is too short!) $BLD%s.%s+$DEF required to run this game," ${tversion[@]}

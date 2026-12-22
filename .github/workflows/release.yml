@@ -3,9 +3,9 @@
 # release (hub/catalog/SCHEMA.md, release.source = "github").
 #
 # Tags look like v1.2-av.1: upstream's version, then our packaging
-# release. The game is one bash script, so there is nothing to compile:
-# asciiverse/package.sh checks that it matches src/ and packs the same
-# archive under each Linux and macOS target name (bash 4.2 or newer).
+# release. The game is one bash script: asciiverse/package.sh checks that
+# it matches src/ and packs it under each Linux and macOS target name
+# (bash 4.2 or newer); the macOS archives also carry a bash of their own.
 
 name: asciiverse-release
 
@@ -25,12 +25,55 @@ permissions:
   contents: write
 
 jobs:
+  # macOS's own bash is 3.2 and the game needs 4.2: a bash of our own for
+  # each macOS target, packed as lib/bash (GNU bash, GPL-3.0-or-later)
+  bash-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-apple-darwin, runner: macos-15-intel }
+          - { target: aarch64-apple-darwin, runner: macos-15 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+      BASH_PIN: "5.2.37"
+      BASH_SHA256: 9599b22ecd1d5787ad7d3b7bf0c59f312b3396d1e281175dd1f8a4014da621ff
+    steps:
+      - name: Build bash
+        run: |
+          curl -fsSL --retry 5 -o bash.tar.gz "https://ftp.gnu.org/gnu/bash/bash-$BASH_PIN.tar.gz"
+          echo "$BASH_SHA256  bash.tar.gz" | shasum -a 256 -c
+          tar -xzf bash.tar.gz
+          cd "bash-$BASH_PIN"
+          ./configure --without-bash-malloc --disable-nls --without-libintl-prefix --without-libiconv-prefix >/dev/null
+          make -j3 >/dev/null
+          strip bash
+          ./bash -c 'echo "built bash $BASH_VERSION"'
+          otool -L bash
+          if otool -L bash | tail -n +2 | grep -v -E "^\s*/(usr/lib|System/Library)/"; then
+            echo "bash links a library outside the system" >&2; exit 1
+          fi
+          mkdir -p "../out/bash-${{ matrix.target }}"
+          cp bash COPYING "../out/bash-${{ matrix.target }}/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bash-${{ matrix.target }}
+          path: out/
+
   package:
+    needs: bash-macos
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bash-*
+          path: build
+          merge-multiple: true
 
       - name: Package
         run: |
@@ -44,5 +87,5 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "piu-piu $TAG" \
-                 --notes "piu-piu ${TAG%%-av.*} by vaniacer (Ivan Marov), the side-scrolling shooter in pure bash, packed for the Asciiverse catalog. Needs bash 4.2 or newer; network play needs netcat. Changes: see PATCHES.md."
+                 --notes "piu-piu ${TAG%%-av.*} by vaniacer (Ivan Marov), the side-scrolling shooter in pure bash, packed for the Asciiverse catalog. Needs bash 4.2 or newer (the macOS builds bring their own); network play needs netcat. Changes: see PATCHES.md."
           gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber

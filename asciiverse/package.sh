@@ -17,6 +17,15 @@ rm -rf dist stage && mkdir -p dist stage
 cp piu-piu LICENSE.md README.md PATCHES.md stage/
 chmod 755 stage/piu-piu
 for target in "$@"; do
+  # a bash built for this target (the macOS ones: macOS's own is 3.2), in
+  # lib/, where the game looks first when its bash is too old
+  rm -rf stage/lib stage/COPYING.bash
+  if [ -f "build/bash-$target/bash" ]; then
+    mkdir -p stage/lib
+    cp "build/bash-$target/bash" stage/lib/bash
+    chmod 755 stage/lib/bash
+    cp "build/bash-$target/COPYING" stage/COPYING.bash
+  fi
   tar -czf "dist/piu-piu-$target.tar.gz" -C stage .
 done
 rm -rf stage

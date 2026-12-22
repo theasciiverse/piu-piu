@@ -33,9 +33,10 @@ The game is built from `src/` by `src/gluer` into the one script
 
 - **A newer bash when the first one is too old** (`src/main`): where
   the bash on `PATH` is older than 4.2 (macOS's own is 3.2), the game
-  starts itself again on Homebrew's bash (`/opt/homebrew/bin/bash` or
-  `/usr/local/bin/bash`) when one is installed, instead of stopping.
-  Without one, upstream's message saying what is needed stays.
+  starts itself again on a newer one instead of stopping: first the bash
+  packed beside it (`lib/bash`, in the macOS builds), then Homebrew's
+  (`/opt/homebrew/bin/bash` or `/usr/local/bin/bash`). Without one,
+  upstream's message saying what is needed stays.
 
 Kept as upstream has it: the check that bash is 4.2 or newer (it only
 reads `BASH_VERSINFO` and says what is needed; nothing is fetched or
@@ -43,6 +44,12 @@ sent), the dated messages on the banner plane, and the network play
 over netcat on ports 54321 and 54322.
 
 ## Packaging
+
+- The macOS archives carry GNU bash 5.2.37 as `lib/bash` (with its
+  licence, `COPYING.bash`, GPL-3.0-or-later), built on the release's own
+  macOS runners from GNU's release tarball (checked by its sha256),
+  linking only the system's libraries: GitHub's macOS machines, like
+  many Macs, have no Homebrew bash, and the game stopped there.
 
 - `asciiverse/package.sh` checks that `piu-piu` is what `src/gluer`
   makes, checks its syntax with `bash -n`, and packs
